@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Language {
+  CPP
+  PYTHON
+  JAVA
+}
+
+enum Status {
+  QUEUED
+  RUNNING
+  DONE
+}
+
+enum Verdict {
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  RUNTIME_ERROR
+  COMPILATION_ERROR
+  INTERNAL_ERROR
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  username     String       @unique
+  email        String       @unique
+  passwordHash String
+  role         Role         @default(USER)
+  createdAt    DateTime     @default(now())
+  submissions  Submission[]
+}
+
+model Problem {
+  id            Int          @id @default(autoincrement())
+  slug          String       @unique
+  title         String
+  difficulty    Difficulty
+  tags          String[]
+  statement     String       // markdown
+  inputFormat   String
+  outputFormat  String
+  constraints   String
+  timeLimitMs   Int          @default(1000)
+  memoryLimitMb Int          @default(256)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  testCases     TestCase[]
+  submissions   Submission[]
+}
+
+// Test data lives on disk (data/tests/<problemId>/<order>.in|.out);
+// the DB only stores metadata.
+model TestCase {
+  id        Int     @id @default(autoincrement())
+  problemId Int
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  order     Int
+  isSample  Boolean @default(false)
+
+  @@unique([problemId, order])
+}
+
+model Submission {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId   Int
+  problem     Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  language    Language
+  code        String
+  status      Status    @default(QUEUED)
+  verdict     Verdict?
+  testsPassed Int       @default(0)
+  testsTotal  Int       @default(0)
+  timeMs      Int?      // max over tests
+  memoryKb    Int?      // max over tests
+  errorOutput String?   // compiler message / stderr snippet
+  createdAt   DateTime  @default(now())
+  judgedAt    DateTime?
+
+  @@index([userId, problemId])
+  @@index([problemId, verdict])
+}
