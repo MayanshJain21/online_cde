@@ -2,12 +2,14 @@
   "name": "@oj/db",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "main": "index.ts",
   "scripts": {
     "migrate": "prisma migrate dev --schema prisma/schema.prisma",
     "generate": "prisma generate --schema prisma/schema.prisma",
-    "studio": "prisma studio --schema prisma/schema.prisma"
+    "studio": "prisma studio --schema prisma/schema.prisma",
+    "seed": "tsx seed/index.ts"
   },
   "dependencies": { "@prisma/client": "^5.22.0" },
-  "devDependencies": { "prisma": "^5.22.0" }
+  "devDependencies": { "prisma": "^5.22.0", "tsx": "^4.23.15" }
 }

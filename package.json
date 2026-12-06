@@ -10,6 +10,7 @@
     "db:down": "docker compose down",
     "db:migrate": "npm run migrate -w @oj/db",
     "db:studio": "npm run studio -w @oj/db",
-    "api": "npm run dev -w @oj/api"
+    "api": "npm run dev -w @oj/api",
+    "db:seed": "npm run seed -w @oj/db"
   }
 }

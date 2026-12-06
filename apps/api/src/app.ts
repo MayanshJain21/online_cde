@@ -5,6 +5,7 @@ import { env } from "./env.js";
 import { loadUser } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.js";
+import { problemsRouter } from "./routes/problems.js";
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.use(loadUser);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRouter);
+app.use("/api/problems", problemsRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);
